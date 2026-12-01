@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent
 _BOUND = {
     "tokens": (
         "szl-tokens.css",
-        "81f7c9baeef0b435e6e3f9d0c4e0d70e40fa17df5d1f30697f623cd3ef5f8eab",
+        "94925165c9c80831cc67d6ea405ea468ab2aff57ef8474863b7431ca8391a57a",
     ),
     "icon": ("szl-icon-32.svg", "6e2b7d72a3af3d9602b79de41df0194ede6496a9661f057108ec224c0efc92e6"),
     "favicon": (
@@ -29,7 +29,7 @@ _BOUND = {
         "szl-orbit-holo.svg",
         "66bbf937cb3cd257ec4ab5e7b016e4c09b5d6ea97f735453833a04c534a63b37",
     ),
-    "source": ("SOURCE.json", "967a77235227f1d75852fb61873e46336e67403cbc0e7e12b141e31c83fbd93d"),
+    "source": ("SOURCE.json", "b243c96a93ab5b78e8093ae08e098ce051c8f61b6e45b90a9ebdce32fba36924"),
 }
 
 
