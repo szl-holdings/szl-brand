@@ -1,4 +1,5 @@
 """Regression coverage for bounded marketing fact retrieval."""
+
 from io import BytesIO
 from unittest.mock import patch
 
