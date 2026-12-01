@@ -51,6 +51,7 @@ SURFACE_PROBES: Final[dict[str, str]] = {
     "product_verify": "https://a-11-oy.com/verify",
     "proof_registry": "https://a11oy.net/",
 }
+_MAX_RESPONSE_BYTES: Final = 8 * 1024 * 1024
 _USER_AGENT: Final = "szl-brand-marketing/1.0 (+https://github.com/szl-holdings/szl-brand)"
 _NEXT_LINK: Final = re.compile(r"<([^>]+)>\s*;\s*rel=\"next\"")
 
@@ -63,9 +64,13 @@ def default_fetch(url: str, timeout: float = 30.0) -> tuple[int, Any, dict[str, 
     request = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310
-            raw = response.read()
             headers = {k.lower(): v for k, v in response.headers.items()}
             status = int(response.status)
+            if "json" not in headers.get("content-type", ""):
+                return status, None, headers
+            raw = response.read(_MAX_RESPONSE_BYTES + 1)
+            if len(raw) > _MAX_RESPONSE_BYTES:
+                return 0, None, {}
     except urllib.error.HTTPError as exc:
         return int(exc.code), None, {}
     except (urllib.error.URLError, TimeoutError, OSError, ValueError):
