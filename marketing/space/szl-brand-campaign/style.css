@@ -88,3 +88,5 @@ body { margin: 0; }
 @media (forced-colors: active) {
   .estate-panel, .fact, .door, .identity-panel { border-color: CanvasText; box-shadow: none; }
 }
+
+.campaign .btn { min-block-size: max(44px, var(--target-size-coarse, 44px)); }
