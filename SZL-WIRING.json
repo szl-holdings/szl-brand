@@ -1,0 +1,59 @@
+{
+  "schema": "szl.wiring.v1",
+  "repository": "szl-holdings/szl-brand",
+  "classification": "PARTIAL",
+  "target": "WIRED",
+  "layers": {
+    "python_backend": {
+      "present": true
+    },
+    "frontend_adapter": {
+      "present": true,
+      "existing": "frontend marker"
+    },
+    "evidence_boundary": {
+      "present": true
+    },
+    "ci_operations": {
+      "present": true
+    }
+  },
+  "quartet": {
+    "python": true,
+    "frontend": true,
+    "lean": false,
+    "rust": false,
+    "coq": false,
+    "rationale": "Apply only the layers the repository contract requires; do not inject native toolchains."
+  },
+  "hf_alignment": {
+    "mapping_status": "EXPLICIT_MAPPING_REQUIRED",
+    "candidate_assets": [
+      "SZLHOLDINGS/brand*"
+    ],
+    "immutable_revision_required": true
+  },
+  "leader_study": [
+    {
+      "name": "Material Web",
+      "source": "https://github.com/material-components/material-web",
+      "adoption": "Study accessible material components."
+    },
+    {
+      "name": "Vite",
+      "source": "https://vite.dev/guide/",
+      "adoption": "Study deterministic frontend builds."
+    },
+    {
+      "name": "OpenTelemetry",
+      "source": "https://opentelemetry.io/docs/",
+      "adoption": "Study frontend/backend trace correlation."
+    }
+  ],
+  "acceptance": [
+    "validate JSON manifest",
+    "run existing CI and health evidence",
+    "attach immutable GitHub/HF revision mapping"
+  ],
+  "rollback": "Delete manifest from branch."
+}
