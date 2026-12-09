@@ -1,0 +1,1 @@
+Mirror of HF Space SZLHOLDINGS/estate-release-heatmap (LAP149, 2026-12-08). Source-of-record: the Space repo. Files mirrored verbatim; live app at https://huggingface.co/spaces/SZLHOLDINGS/estate-release-heatmap

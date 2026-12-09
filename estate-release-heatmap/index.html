@@ -1,0 +1,112 @@
+[Reading 108 new lines (total: 108 lines)]
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SZL Holdings — Estate Release Heatmap</title>
+<style>
+  :root { --bg:#0b0f14; --panel:#111823; --line:#1e2937; --txt:#e2e8f0; --dim:#8aa0b8; --ac:#6366f1; --ac2:#22d3ee; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--txt); font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; padding:32px 20px; }
+  .wrap { max-width:1120px; margin:0 auto; }
+  h1 { font-size:22px; font-weight:700; letter-spacing:-0.02em; }
+  h1 span { background:linear-gradient(90deg,var(--ac),var(--ac2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { color:var(--dim); font-size:13px; margin:6px 0 22px; }
+  .grid-legend { display:flex; gap:6px; align-items:center; font-size:11px; color:var(--dim); margin:10px 0 4px; justify-content:flex-end; }
+  .cell { width:11px; height:11px; border-radius:2px; display:inline-block; }
+  .l0{background:#161f2c}.l1{background:#26349c}.l2{background:#3d4fd1}.l3{background:#6366f1}.l4{background:#8b5cf6}
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; overflow-x:auto; }
+  table { border-collapse:separate; border-spacing:2px; }
+  td,th { font-size:11px; }
+  .fam { color:var(--dim); text-align:right; padding-right:10px; white-space:nowrap; font-family:ui-monospace,monospace; }
+  .mon { color:var(--dim); font-size:10px; }
+  td.c { cursor:pointer; }
+  td.c:hover { outline:1px solid var(--ac2); }
+  .err { border:1px solid #ef4444; background:#2a1215; color:#fca5a5; border-radius:10px; padding:14px; font-size:13px; display:none; }
+  .foot { margin-top:18px; color:var(--dim); font-size:11px; line-height:1.6; }
+  .foot a { color:var(--ac2); text-decoration:none; }
+  #detail { margin-top:14px; font-size:12px; color:var(--dim); }
+  #detail a { color:var(--txt); text-decoration:none; border-bottom:1px dotted var(--ac); margin-right:10px; display:inline-block; margin-top:4px; }
+  .stats { display:flex; gap:18px; margin:0 0 14px; }
+  .stat b { font-size:18px; font-family:ui-monospace,monospace; color:var(--txt); }
+  .stat { font-size:11px; color:var(--dim); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>SZL Holdings <span>Estate Release Heatmap</span></h1>
+  <div class="sub">Every SZLHOLDINGS model release, live from the Hub. One row per family, one column per month. Fail-closed: if the Hub is unreachable, this page says so instead of drawing fake cells.</div>
+  <div id="err" class="err"></div>
+  <div class="panel" id="panel" style="display:none">
+    <div class="stats" id="stats"></div>
+    <div id="heat"></div>
+    <div class="grid-legend">less <span class="cell l0"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span><span class="cell l4"></span> more</div>
+    <div id="detail">Click a cell to list that month's releases.</div>
+  </div>
+  <div class="foot">
+    Doctrine: receipts-first, fail-closed, no fabricated green. Display only; authoritative records live in the estate
+    <a href="https://huggingface.co/datasets/SZLHOLDINGS/wave-logs">wave-logs</a>.
+    Pattern credit: model-release-heatmap lineage (cfahlgren1), rebuilt estate-native (LAP149, 2026-12-08).
+  </div>
+</div>
+<script>
+(function(){
+  const MONTHS = 18, FAMS = 24;
+  const err = document.getElementById('err'), panel = document.getElementById('panel');
+  function fail(m){ err.textContent = 'FAIL-CLOSED: ' + m; err.style.display = 'block'; }
+  function months(){ const a=[]; const d=new Date(); d.setDate(1); for(let i=MONTHS-1;i>=0;i--){ const x=new Date(d.getFullYear(), d.getMonth()-i, 1); a.push(x); } return a; }
+  function key(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); }
+  function famOf(id){ const n = id.replace('SZLHOLDINGS/',''); const p = n.split('-'); return p.length >= 2 ? (p[0]+'-'+p[1]).toUpperCase() : p[0].toUpperCase(); }
+  fetch('https://huggingface.co/api/models?author=SZLHOLDINGS&limit=1000')
+    .then(r => { if(!r.ok) throw new Error('Hub API HTTP ' + r.status); return r.json(); })
+    .then(models => {
+      if(!Array.isArray(models) || models.length === 0) throw new Error('zero models returned');
+      const ms = months();
+      const per = {};
+      models.forEach(m => {
+        if(!m.createdAt) return;
+        const d = new Date(m.createdAt); const k = key(d);
+        const f = famOf(m.id || m.modelId);
+        per[f] = per[f] || {}; per[f][k] = per[f][k] || []; per[f][k].push(m);
+      });
+      const fams = Object.keys(per).sort((a,b)=>{
+        const ca = Object.values(per[a]).reduce(function(s,x){return s+x.length;},0);
+        const cb = Object.values(per[b]).reduce(function(s,x){return s+x.length;},0);
+        return cb - ca;
+      }).slice(0, FAMS);
+      document.getElementById('stats').innerHTML =
+        '<div class="stat"><b>' + models.length + '</b> models live</div>' +
+        '<div class="stat"><b>' + fams.length + '</b> families shown</div>' +
+        '<div class="stat"><b>' + MONTHS + '</b> month window</div>';
+      let h = '<table><tr><th></th>' + ms.map(function(m){ return '<th class="mon">' + m.toLocaleString('en',{month:'short'}) + '</th>'; }).join('') + '</tr>';
+      fams.forEach(function(f) {
+        h += '<tr><td class="fam">' + f + '</td>';
+        ms.forEach(function(m) {
+          const k = key(m); const n = (per[f][k] || []).length;
+          const lvl = n === 0 ? 0 : n === 1 ? 1 : n <= 2 ? 2 : n <= 4 ? 3 : 4;
+          h += '<td class="c" data-f="' + f + '" data-k="' + k + '" title="' + f + ' ' + k + ' ' + n + ' release(s)"><span class="cell l' + lvl + '"></span></td>';
+        });
+        h += '</tr>';
+      });
+      h += '</table>';
+      document.getElementById('heat').innerHTML = h;
+      panel.style.display = 'block';
+      document.getElementById('heat').addEventListener('click', function(e) {
+        const td = e.target.closest('td.c'); if(!td) return;
+        const f = td.dataset.f, k = td.dataset.k;
+        const list = (per[f][k] || []);
+        document.getElementById('detail').innerHTML = list.length === 0
+          ? '<b>' + f + ' ' + k + '</b>: no releases.'
+          : '<b>' + f + ' ' + k + '</b> (' + list.length + '):<br>' + list.map(function(m){
+              return '<a href="https://huggingface.co/' + (m.id || m.modelId) + '" target="_blank" rel="noopener">' + (m.id || m.modelId) + '</a>'; }).join('');
+      });
+    })
+    .catch(function(e){ fail(e.message); });
+})();
+</script>
+</body>
+</html>
+✅ Process completed with exit code 0 (runtime: 0.36s)
+[executed on device: betterwithage (1c6b1e9d-a01b-4556-ae44-5094f2b7d73b)]
