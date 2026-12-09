@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeanProof Heatmap — SZL Estate</title>
+<style>
+  :root { --bg:#0b1020; --fg:#e8ecf8; --acc:#7c9cff; --dim:#8a93b2; --err:#ff6b6b; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--fg); font:14px/1.5 ui-monospace,Menlo,Consolas,monospace; padding:24px; }
+  h1 { font-size:20px; letter-spacing:.12em; }
+  h1 span { color:var(--acc); }
+  .sub { color:var(--dim); font-size:12px; margin:6px 0 18px; }
+  .banner { border:1px solid #2a3560; border-radius:8px; padding:10px 14px; font-size:12px; color:var(--dim); margin-bottom:18px; }
+  .banner b { color:var(--fg); }
+  #state { margin:12px 0; font-size:12px; color:var(--dim); }
+  #state.err { color:var(--err); }
+  .grid { overflow-x:auto; }
+  table { border-collapse:collapse; font-size:11px; }
+  th, td { padding:2px 5px; white-space:nowrap; }
+  th { color:var(--dim); font-weight:400; }
+  td.cell { width:14px; height:14px; border-radius:3px; background:#1a2140; }
+  td.cell.on { background:var(--acc); }
+  td.cell.dim1 { opacity:.35; } td.cell.dim2 { opacity:.55; } td.cell.dim3 { opacity:.75; } td.cell.dim4 { opacity:1; }
+  tr:hover td { background:#1c2750; }
+  td.name a { color:var(--fg); text-decoration:none; }
+  td.name a:hover { color:var(--acc); text-decoration:underline; }
+  #detail { margin-top:16px; border:1px solid #2a3560; border-radius:8px; padding:12px 14px; font-size:12px; color:var(--dim); min-height:40px; }
+  #detail b { color:var(--fg); }
+  .sprint { margin-top:26px; }
+  .sprint h2 { font-size:14px; letter-spacing:.1em; color:var(--acc); margin-bottom:8px; }
+  .sprint li { list-style:none; padding:6px 0; border-bottom:1px dashed #222c55; font-size:12px; }
+  .tag { display:inline-block; border:1px solid var(--err); color:var(--err); border-radius:4px; font-size:10px; padding:1px 6px; margin-left:8px; }
+  footer { margin-top:28px; color:var(--dim); font-size:11px; border-top:1px solid #222c55; padding-top:10px; }
+  footer a { color:var(--acc); }
+</style>
+</head>
+<body>
+<h1>SZL ESTATE — <span>LEANPROOF HEATMAP</span></h1>
+<div class="sub">proof frontier, live from the Hub · fail-closed · zero fabricated cells · v0.1 LAP150</div>
+<div class="banner"><b>FAIL-CLOSED:</b> cells render only from live Hub API data. If any fetch fails, this page says so instead of guessing.</div>
+<div id="state">loading estate repos from huggingface.co …</div>
+<div class="grid"><table id="heat"><thead><tr id="hhead"></tr></thead><tbody id="hbody"></tbody></table></div>
+<div id="detail">click a row for repo detail</div>
+<div class="sprint">
+  <h2>SZL-LEAN THEOREM SPRINT v1 — queued statements</h2>
+  <ul>
+    <li>T1 LambdaAggregator weighted-geometric-mean correctness <span class="tag">PROOF_PENDING</span></li>
+    <li>T2 QEDRank stake-weighted monotonicity (slashing-safety companion) <span class="tag">PROOF_PENDING</span></li>
+    <li>T3 DSSE receipt fail-closed verification (no unknown state) <span class="tag">PROOF_PENDING</span></li>
+    <li>T4 winding-number inside-test correctness (LAP104N checker bridge) <span class="tag">PROOF_PENDING</span></li>
+  </ul>
+  <div class="sub">honesty rule: a theorem is displayed PROVED only when lean-rlvr-proving-ground emits a compile receipt.</div>
+</div>
+<footer>provenance: <a href="https://huggingface.co/datasets/SZLHOLDINGS/wave-logs/tree/main/mesh/2026-12-08/ouroboros/frontier-push/lap150-frontier">wave-logs lap150-frontier receipt pack</a> · built CTO seat LAP150-FRONTIER-PUSH · probe win 32nd</footer>
+<script>
+(async () => {
+  const st = document.getElementById('state');
+  const MONTHS = 18;
+  const KINDS = [['models','model'],['datasets','dataset'],['spaces','space']];
+  const now = new Date();
+  const mk = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  const cols = [];
+  for (let i = MONTHS - 1; i >= 0; i--) { const d = new Date(Date.UTC(mk.getUTCFullYear(), mk.getUTCMonth() - i, 1)); cols.push([d.getUTCFullYear(), d.getUTCMonth()]); }
+  const head = document.getElementById('hhead');
+  head.innerHTML = '<th>repo</th>' + cols.map(c => '<th>' + String(c[1]+1).padStart(2,'0') + '</th>').join('');
+  let rows = [], failed = [];
+  for (const [ep, kind] of KINDS) {
+    try {
+      const r = await fetch('https://huggingface.co/api/' + ep + '?author=SZLHOLDINGS&limit=500&full=true');
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const items = await r.json();
+      for (const it of items) {
+        const id = it.id || it.modelId || '';
+        if (!/lean|prove|rlvr|khipu|lambda/i.test(id)) continue;
+        rows.push({ id, kind, last: it.lastModified, dl: it.downloads || 0, likes: it.likes || 0 });
+      }
+    } catch (e) { failed.push(ep + ': ' + e.message); }
+  }
+  if (failed.length && rows.length === 0) {
+    st.className = 'err';
+    st.textContent = 'FAIL-CLOSED: could not reach the Hub API (' + failed.join('; ') + '). No cells rendered.';
+    return;
+  }
+  if (failed.length) { st.className = 'err'; st.textContent = 'partial: ' + failed.join('; ') + ' (rendering only verified rows)'; }
+  else { st.textContent = rows.length + ' estate lean/proof repos · ' + MONTHS + ' months · all data live'; }
+  rows.sort((a, b) => b.dl - a.dl || b.likes - a.likes);
+  rows = rows.slice(0, 24);
+  const maxdl = Math.max(1, ...rows.map(r => r.dl));
+  const body = document.getElementById('hbody');
+  const detail = document.getElementById('detail');
+  body.innerHTML = rows.map((r, ri) => {
+    const lm = r.last ? new Date(r.last) : null;
+    const li = lm ? cols.findIndex(c => c[0] === lm.getUTCFullYear() && c[1] === lm.getUTCMonth()) : -1;
+    let cls = 'cell';
+    if (li >= 0) { const q = r.dl / maxdl; cls += ' on ' + (q > .66 ? 'dim4' : q > .33 ? 'dim3' : q > 0 ? 'dim2' : 'dim1'); }
+    const cells = cols.map((c, ci) => '<td class="' + (ci === li ? cls : 'cell') + '"></td>').join('');
+    const url = 'https://huggingface.co/' + (r.kind === 'model' ? '' : r.kind + 's/') + r.id;
+    return '<tr data-i="' + ri + '"><td class="name"><a href="' + url + '" target="_blank">' + r.id.replace('SZLHOLDINGS/','') + '</a></td>' + cells + '</tr>';
+  }).join('');
+  body.addEventListener('click', ev => {
+    const tr = ev.target.closest('tr'); if (!tr) return;
+    const r = rows[+tr.dataset.i]; if (!r) return;
+    detail.innerHTML = '<b>' + r.id + '</b> (' + r.kind + ') · downloads ' + r.dl + ' · likes ' + r.likes + ' · lastModified ' + (r.last || 'unknown');
+  });
+})();
+</script>
+</body>
+</html>
+[executed on device: betterwithage (1c6b1e9d-a01b-4556-ae44-5094f2b7d73b)]
