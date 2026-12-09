@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace Receipts — SZL receipt trust plane</title>
+<style>
+  :root { --bg:#0b1020; --fg:#e8ecf8; --acc:#7c9cff; --dim:#8a93b2; --ok:#4ade80; --err:#ff6b6b; --unk:#9aa4c4; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--fg); font:13px/1.5 ui-monospace,Menlo,Consolas,monospace; padding:24px; }
+  h1 { font-size:19px; letter-spacing:.12em; }
+  h1 span { color:var(--acc); }
+  .sub { color:var(--dim); font-size:12px; margin:6px 0 16px; }
+  .banner { border:1px solid #2a3560; border-radius:8px; padding:10px 14px; font-size:12px; color:var(--dim); margin-bottom:14px; }
+  .banner b { color:var(--fg); }
+  #summary { margin:10px 0 16px; font-size:13px; }
+  .card { border:1px solid #222c55; border-radius:8px; margin-bottom:8px; padding:10px 12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .v { font-weight:700; width:92px; flex:0 0 auto; padding:2px 8px; border-radius:5px; text-align:center; }
+  .v.pending { color:var(--dim); border:1px dashed #3a4570; }
+  .v.pass { color:#062b12; background:var(--ok); }
+  .v.fail { color:#2b0606; background:var(--err); }
+  .v.unknown { color:var(--unk); border:1px solid #3a4570; }
+  .path { font-size:11px; word-break:break-all; color:var(--fg); flex:1 1 260px; }
+  .path small { color:var(--dim); display:block; }
+  .digest { font-size:10px; color:var(--dim); flex:1 1 100%; }
+  footer { margin-top:24px; color:var(--dim); font-size:11px; border-top:1px solid #222c55; padding-top:10px; }
+  footer a { color:var(--acc); }
+</style>
+</head>
+<body>
+<h1>SZL ESTATE — <span>TRACE RECEIPTS</span></h1>
+<div class="sub">receipt trust plane v0.1 · live sha256 verification in your browser · fail-closed · zero fabricated digests</div>
+<div class="banner"><b>HONESTY RULE:</b> PASS = live fetch + WebCrypto sha256 byte-exact match. FAIL = mismatch (displayed, never hidden). UNKNOWN = fetch blocked (private corpus, CORS, network) and the cell stays UNKNOWN. Nothing renders PASS without a live byte match.</div>
+<div id="summary">verifying …</div>
+<div id="list"></div>
+<footer>receipt copies pinned from wave-logs publish-time readbacks: LAP149 commit <a href="https://huggingface.co/datasets/SZLHOLDINGS/wave-logs/commit/ff8eaa0c716c9200774b9f56defb5ee416978dbf">ff8eaa0c</a>, LAP150 commit <a href="https://huggingface.co/datasets/SZLHOLDINGS/wave-logs/commit/6e3db3683ca9da8d5f3fccd313c73983a35b3e62">6e3db368</a> · private wave-logs entries are digest-pinned only · CTO seat LAP151-TRUSTPLANE · probe win 33rd · <a href="https://huggingface.co/datasets/SZLHOLDINGS/wave-logs/tree/main/mesh/2026-12-09/ouroboros/lap151-trustplane">lap151 receipt pack</a></footer>
+<script>
+const MANIFEST = [
+  {
+    "url": "receipts/lap149/lap149_README.md",
+    "sha256": "4ad3404330fdcc2d580651ffcfa58a816dd8adf861767f62b84cbfa1875cb676",
+    "note": "LAP149 pack README"
+  },
+  {
+    "url": "receipts/lap149/lap149_receipt.json",
+    "sha256": "ed4f17948151f602ce0078c7647e638435b42e5f49115abee7f5383756aee302",
+    "note": "LAP149 run receipt"
+  },
+  {
+    "url": "receipts/lap149/lap149_fahlgren_study.json",
+    "sha256": "8d8b75fa085e0f4fb9c76a7012b883a747a4c8ee4c3b954e3589a80e4c690e40",
+    "note": "Fahlgren deep audit"
+  },
+  {
+    "url": "receipts/lap149/lap149_lean_frontier_pack.json",
+    "sha256": "56787161bb6c34b52af8687e4cc1a3ea5ef4407410b413b5b2fd9da37b2c8dec",
+    "note": "Lean frontier pack"
+  },
+  {
+    "url": "receipts/lap150/lap150_README.md",
+    "sha256": "76583527e1307d04f17f7242d66ae9188d3c7ac54bc6931c30aa7f3855e50b2f",
+    "note": "LAP150 pack README"
+  },
+  {
+    "url": "receipts/lap150/lap150_receipt.json",
+    "sha256": "35a5721f1ed3592f6738eb7a3b5fc0aad419d1aab24057278e82cff6a65a4217",
+    "note": "LAP150 run receipt"
+  },
+  {
+    "url": "receipts/lap150/lap150_theorems.lean",
+    "sha256": "166f4e0e73e425e0770ab593e6c0fab73f00519fc16ce7b4a8def2e1d1043ad2",
+    "note": "theorem sprint v1"
+  },
+  {
+    "url": "receipts/lap150/lap150_theorems_README.md",
+    "sha256": "9f92363a5cd6d3d86f06b4b4de65c12d7fdd2f7722ebd61ed2ad2f7a4b4821bd",
+    "note": "sprint rules"
+  },
+  {
+    "url": "receipts/lap150/lap150_lph_README.md",
+    "sha256": "fb52a41e27379b69f1320d7b2d75360b2ca59d65985d9103c7fa4de6dea85f2b",
+    "note": "leanproof heatmap src"
+  },
+  {
+    "url": "receipts/lap150/lap150_lph_index.html",
+    "sha256": "e5702409585f8903c18ae81c0be3b9d6a6ec028ecb3d0ea6bcacdbfcb1428876",
+    "note": "leanproof heatmap src"
+  },
+  {
+    "url": "https://huggingface.co/spaces/SZLHOLDINGS/estate-release-heatmap/resolve/main/README.md",
+    "sha256": "2c70138fd5dbfb5ddce70cf9f2419a3a56235f65ebf41e0a3c7d9e4d08e68069",
+    "note": "estate-release-heatmap live"
+  },
+  {
+    "url": "https://huggingface.co/spaces/SZLHOLDINGS/estate-release-heatmap/resolve/main/index.html",
+    "sha256": "f47574e4c9562dfca94ed88919219e5c4dabbf2f0a30cb1b74ba1fe188267760",
+    "note": "estate-release-heatmap live"
+  },
+  {
+    "url": "https://huggingface.co/spaces/SZLHOLDINGS/leanproof-heatmap/resolve/main/README.md",
+    "sha256": "fb52a41e27379b69f1320d7b2d75360b2ca59d65985d9103c7fa4de6dea85f2b",
+    "note": "leanproof-heatmap live"
+  },
+  {
+    "url": "https://huggingface.co/spaces/SZLHOLDINGS/leanproof-heatmap/resolve/main/index.html",
+    "sha256": "e5702409585f8903c18ae81c0be3b9d6a6ec028ecb3d0ea6bcacdbfcb1428876",
+    "note": "leanproof-heatmap live"
+  },
+  {
+    "url": "https://huggingface.co/datasets/SZLHOLDINGS/wave-logs/resolve/main/mesh/2026-12-08/ouroboros/lap150-r38-fire/lap150_receipt.json",
+    "sha256": "ebf962865e936d52c93904e3e342255b0d344114869fa87d247715b6e166cd9d",
+    "note": "train seat r38-fire (private corpus)"
+  },
+  {
+    "url": "https://huggingface.co/datasets/SZLHOLDINGS/wave-logs/resolve/main/mesh/2026-12-09/ouroboros/lap151-r38-verdict/lap151_receipt.json",
+    "sha256": "99a4144fc5afe67acabcb36c718826d6f9b26f36bc949003ee0b9b6c3f62a0",
+    "note": "train seat r38-verdict (private corpus)"
+  }
+];
+(async () => {
+  const list = document.getElementById('list');
+  const sum = document.getElementById('summary');
+  let pass = 0, fail = 0, unk = 0;
+  for (const e of MANIFEST) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = '<span class="v pending">CHECKING</span><span class="path">' + e.url.split('/').slice(-2).join('/') + '<small>' + e.note + '</small></span><span class="digest">expected sha256 ' + e.sha256.slice(0,16) + '…</span>';
+    list.appendChild(card);
+    const v = card.querySelector('.v');
+    const d = card.querySelector('.digest');
+    try {
+      const r = await fetch(e.url, { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const b = await r.arrayBuffer();
+      const h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', b))).map(x => x.toString(16).padStart(2,'0')).join('');
+      if (h === e.sha256) { v.textContent = 'PASS'; v.className = 'v pass'; pass++; d.textContent = 'expected ' + e.sha256 + ' · got exact match'; }
+      else { v.textContent = 'FAIL'; v.className = 'v fail'; fail++; d.textContent = 'expected ' + e.sha256 + ' · got ' + h; }
+    } catch (err) {
+      v.textContent = 'UNKNOWN'; v.className = 'v unknown'; unk++;
+      d.textContent = 'expected sha256 ' + e.sha256 + ' · live fetch failed: ' + err.message + ' (pinned digest only, not verified)';
+    }
+  }
+  sum.textContent = pass + ' PASS · ' + fail + ' FAIL · ' + unk + ' UNKNOWN (of ' + MANIFEST.length + ')';
+  if (fail > 0) sum.innerHTML += ' — <b style="color:var(--err)">MISMATCH PRESENT, INVESTIGATE</b>';
+})();
+</script>
+</body>
+</html>
+[executed on device: betterwithage (1c6b1e9d-a01b-4556-ae44-5094f2b7d73b)]

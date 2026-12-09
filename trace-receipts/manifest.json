@@ -1,0 +1,69 @@
+[Reading 66 lines from start (total: 66 lines, 0 remaining)]
+
+[
+  {
+    "url": "receipts/lap149/lap149_README.md",
+    "sha256": "4ad3404330fdcc2d580651ffcfa58a816dd8adf861767f62b84cbfa1875cb676"
+  },
+  {
+    "url": "receipts/lap149/lap149_receipt.json",
+    "sha256": "ed4f17948151f602ce0078c7647e638435b42e5f49115abee7f5383756aee302"
+  },
+  {
+    "url": "receipts/lap149/lap149_fahlgren_study.json",
+    "sha256": "8d8b75fa085e0f4fb9c76a7012b883a747a4c8ee4c3b954e3589a80e4c690e40"
+  },
+  {
+    "url": "receipts/lap149/lap149_lean_frontier_pack.json",
+    "sha256": "56787161bb6c34b52af8687e4cc1a3ea5ef4407410b413b5b2fd9da37b2c8dec"
+  },
+  {
+    "url": "receipts/lap150/lap150_README.md",
+    "sha256": "76583527e1307d04f17f7242d66ae9188d3c7ac54bc6931c30aa7f3855e50b2f"
+  },
+  {
+    "url": "receipts/lap150/lap150_receipt.json",
+    "sha256": "35a5721f1ed3592f6738eb7a3b5fc0aad419d1aab24057278e82cff6a65a4217"
+  },
+  {
+    "url": "receipts/lap150/lap150_theorems.lean",
+    "sha256": "166f4e0e73e425e0770ab593e6c0fab73f00519fc16ce7b4a8def2e1d1043ad2"
+  },
+  {
+    "url": "receipts/lap150/lap150_theorems_README.md",
+    "sha256": "9f92363a5cd6d3d86f06b4b4de65c12d7fdd2f7722ebd61ed2ad2f7a4b4821bd"
+  },
+  {
+    "url": "receipts/lap150/lap150_lph_README.md",
+    "sha256": "fb52a41e27379b69f1320d7b2d75360b2ca59d65985d9103c7fa4de6dea85f2b"
+  },
+  {
+    "url": "receipts/lap150/lap150_lph_index.html",
+    "sha256": "e5702409585f8903c18ae81c0be3b9d6a6ec028ecb3d0ea6bcacdbfcb1428876"
+  },
+  {
+    "url": "https://huggingface.co/spaces/SZLHOLDINGS/estate-release-heatmap/resolve/main/README.md",
+    "sha256": "2c70138fd5dbfb5ddce70cf9f2419a3a56235f65ebf41e0a3c7d9e4d08e68069"
+  },
+  {
+    "url": "https://huggingface.co/spaces/SZLHOLDINGS/estate-release-heatmap/resolve/main/index.html",
+    "sha256": "f47574e4c9562dfca94ed88919219e5c4dabbf2f0a30cb1b74ba1fe188267760"
+  },
+  {
+    "url": "https://huggingface.co/spaces/SZLHOLDINGS/leanproof-heatmap/resolve/main/README.md",
+    "sha256": "fb52a41e27379b69f1320d7b2d75360b2ca59d65985d9103c7fa4de6dea85f2b"
+  },
+  {
+    "url": "https://huggingface.co/spaces/SZLHOLDINGS/leanproof-heatmap/resolve/main/index.html",
+    "sha256": "e5702409585f8903c18ae81c0be3b9d6a6ec028ecb3d0ea6bcacdbfcb1428876"
+  },
+  {
+    "url": "https://huggingface.co/datasets/SZLHOLDINGS/wave-logs/resolve/main/mesh/2026-12-08/ouroboros/lap150-r38-fire/lap150_receipt.json",
+    "sha256": "ebf962865e936d52c93904e3e342255b0d344114869fa87d247715b6e166cd9d"
+  },
+  {
+    "url": "https://huggingface.co/datasets/SZLHOLDINGS/wave-logs/resolve/main/mesh/2026-12-09/ouroboros/lap151-r38-verdict/lap151_receipt.json",
+    "sha256": "99a4144fc5afe67adecabcb36c718826d6f9b26f36bc949003ee0b9b6c3f62a0"
+  }
+]
+[executed on device: betterwithage (1c6b1e9d-a01b-4556-ae44-5094f2b7d73b)]
