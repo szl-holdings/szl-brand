@@ -23,6 +23,10 @@ The versioned visual and public-claim system for SZL Holdings.
 
 </div>
 
+## Scope and data boundary
+
+KANCHAY is the versioned visual and public-claim system for SZL Holdings. Clinical scope and data acceptance are UNKNOWN; the excerpt does not establish a non-clinical scope or a patient-data/PHI policy.
+
 ## One system, four guarantees
 
 KANCHAY makes an SZL surface recognizable without letting presentation outrun evidence.
@@ -41,6 +45,14 @@ always written in text and never communicated by color alone.
 ## Quickstart
 
 The SDK requires Python 3.12 or newer.
+
+## What this is NOT
+
+- The SDK is not for Python versions older than 3.12.
+- Exports do not accept mutable refs, mismatched revisions, forks, abbreviated SHAs, uppercase SHAs, or path-like values.
+- Wheel exports are not permitted without a build-embedded revision and per-asset hashes.
+- Checkout exports do not read asset blobs from an unspecified revision; they use the canonical repository's exact `HEAD`.
+- Status is not communicated by color alone; it is always written in text.
 
 ```bash
 git clone https://github.com/szl-holdings/szl-brand.git
