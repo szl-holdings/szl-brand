@@ -188,8 +188,11 @@ def test_preserved_card_body_and_pinned_runtime(native):
         hashlib.sha256(body).hexdigest()
         == "f66bb6fa76c6cc1cee38f7eecb123049692c5226ebdc14382739ea0a0b1dcd99"
     )
-    assert b"sdk_version: 6.31.0" in readme
-    assert (package / "requirements.txt").read_text().strip() == "gradio==6.31.0"
+    header, metadata, _ = readme.split(b"---\n", 2)
+    assert header == b""
+    pins = [line for line in metadata.splitlines() if line.startswith(b"sdk_version:")]
+    assert pins == [b"sdk_version: 6.32.0"]
+    assert (package / "requirements.txt").read_text().strip() == "gradio==6.32.0"
 
 
 def test_actual_gradio_callbacks_are_passive_and_keep_literal_draft_text(native, monkeypatch):
