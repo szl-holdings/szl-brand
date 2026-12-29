@@ -19,7 +19,7 @@ permissions:
 jobs:
   sbom:
     name: SBOM
-    uses: szl-holdings/.github/.github/workflows/reusable-sbom.yml@12fd7665c0b925b636efcbecc68c21483d4fa60a
+    uses: szl-holdings/.github/.github/workflows/reusable-sbom.yml@ad84c5dc07bc43f0d2603fca6b6e4f900ccb0313
     with:
       attach-to-release: true
     permissions:
