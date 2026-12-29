@@ -17,4 +17,4 @@ permissions:
 
 jobs:
   overclaim:
-    uses: szl-holdings/.github/.github/workflows/reusable-overclaim-guard.yml@12fd7665c0b925b636efcbecc68c21483d4fa60a
+    uses: szl-holdings/.github/.github/workflows/reusable-overclaim-guard.yml@ad84c5dc07bc43f0d2603fca6b6e4f900ccb0313
